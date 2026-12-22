@@ -1,4 +1,4 @@
-# Google Trends Scraper - Trending Now, Search Volume & Trend Duration
+# Google Trends Scraper: Trending Now, Keyword Interest & Trend Duration
 
 Reliable Google Trends data on the [Apify](https://apify.com) platform, billed pay-per-event
 in USD. Built and maintained by **orbots**.
@@ -15,11 +15,14 @@ in USD. Built and maintained by **orbots**.
 
 - **Trending searches** for 100+ countries and sub-regions (e.g. `US-CA`, `FR-75`), with
   estimated search volume.
-- **Active trends vs. ended**, plus **trend duration**: how long each trend has been running.
-- **Topic categories** on every term (Google's own 19 categories), with an optional
-  `categories` filter to keep only one vertical.
-- **Interest over time** and **interest by region** for keywords you provide.
-- Up to ~370 terms per run in large markets. **No item cap.**
+- **Active trends vs. ended**, plus **trend duration**: how long each ended trend lasted.
+- **Topic categories**: Google's own 19, on the terms that Google puts in one, with an
+  optional `categories` filter to keep only the ones you want. Terms without a category are
+  left out while the filter is on.
+- **Interest over time**, **interest by region** and **related queries** (top and rising, when
+  you add `related_queries` to `dataTypes`) for keywords you provide.
+- **No item cap.** The US 24-hour list held 341 to 898 terms in our 31 daily runs from
+  2026-10-06 to 2026-11-05.
 - A run that collects nothing is **not charged at all**.
 
 ## Why this one
@@ -27,30 +30,32 @@ in USD. Built and maintained by **orbots**.
 - **Reliability first.** The official Google Trends source is flaky; this Actor is built to
   degrade gracefully. When part of a request is throttled, it returns the regions that
   responded and reports the ones that didn't, instead of failing the whole run.
-- **Honest pricing.** A small start fee plus a per-result fee that scales down with volume.
-  A run that returns zero rows costs nothing.
-- **Built for schedules.** With `onlyNew: true` each run returns only the trends you have
-  not received before, per country and window, so a daily schedule stops paying for the
-  same list twice.
+- **Price.** $0.01 per run plus $0.0005 per row on the free Apify plan, and less per row on
+  GOLD, PLATINUM and DIAMOND. In keywords mode a term costs at most $0.005 at the default
+  memory (512 MB). A run that returns no rows costs nothing.
+- **Built for schedules.** With `onlyNew: true` each run skips the trends that your earlier
+  `onlyNew` runs returned for the same country and window. It saves money when runs overlap,
+  such as the 24-hour list every few hours or the 7-day list every day. With the 24-hour list
+  once a day the cost stays about the same, since lists a day apart share almost no trends.
 - **Agent-ready.** Exposed to AI agents through Apify's MCP server;
   see the [MCP page](https://apify.com/orbots/google-trends-scraper/api/mcp).
 
 ## Output (shape)
 
-Each row is one trend (trending mode) or one interest data point (keywords mode). Typical
-fields in trending mode:
+Each row is one trend (trending mode) or, in keywords mode, one point of the curve, one
+region or one related query. Typical fields in trending mode:
 
 | field | meaning |
 |---|---|
-| `type` | `trending_now` (or `interest_over_time` / `interest_by_region` in keywords mode) |
+| `type` | `trending_now` (or `interest_over_time` / `interest_by_region` / `related_queries` in keywords mode) |
 | `term` | the trending query |
 | `rank` | position in the feed (1 = hottest) |
 | `geo` | country or sub-region code (e.g. `US`, `US-CA`, `FR-75`) |
 | `search_volume` / `formatted_volume` | Google's estimated volume, as a number (`200000`) and as the label shown in the UI (`200K+`) |
-| `category` / `categories` | Google's topic category for the term |
+| `category` / `categories` | Google's topic for the term: the main one, and the full list (`null` and `[]` when Google gives none) |
 | `is_active` | whether the trend is still running |
-| `started_at` / `ended_at` | trend window timestamps (`ended_at` is `null` while active) |
-| `duration_minutes` | how long the trend lasted, once it has ended |
+| `started_at` / `ended_at` | when the trend started and ended, as Unix time in seconds, UTC (`ended_at` is `null` while active) |
+| `duration_minutes` | how long the trend lasted, once it has ended (`null` while active) |
 | `trends_url` | direct link to the term's Google Trends explore page |
 
 ## Quick start
@@ -61,10 +66,16 @@ Apify API and get the rows back in one request:
 ```bash
 curl -X POST "https://api.apify.com/v2/acts/orbots~google-trends-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{ "mode": "trending", "trendingGeos": ["US", "GB", "BR"], "trendingHours": 24 }'
+  -d '{ "mode": "trending", "trendingGeos": ["US", "GB", "BR"], "trendingHours": "24" }'
 ```
 
-Add `"onlyNew": true` for schedules, or `"categories": ["Sports"]` to keep one vertical.
+Replace `YOUR_APIFY_TOKEN` with your API token (Apify Console > Settings > API & Integrations).
+On 2026-11-05 these three lists held 1,104 rows, which costs $0.56 on the free plan. For a
+cheap first try, add `"maxItems": 20`: the run stops at 20 rows, all from the first country,
+and costs $0.02.
+
+`trendingHours` is text, so keep the quotes: `"4"`, `"24"`, `"48"` or `"168"`. Add
+`"onlyNew": true` for schedules, or `"categories": ["Sports"]` to keep one vertical.
 Full input options and examples are on the Actor page.
 
 ## Support
