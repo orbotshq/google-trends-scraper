@@ -37,6 +37,9 @@ in USD. Built and maintained by **orbots**.
   `onlyNew` runs returned for the same country and window. It saves money when runs overlap,
   such as the 24-hour list every few hours or the 7-day list every day. With the 24-hour list
   once a day the cost stays about the same, since lists a day apart share almost no trends.
+  In keywords mode, with `related_queries` in `dataTypes`, `markNewQueries: true` marks the
+  queries that your earlier runs with it on had not returned (`is_new`) and saves the new
+  rising ones in a free `NEW_QUERIES.csv`. Every row still comes, and the price stays the same.
 - **Agent-ready.** Exposed to AI agents through Apify's MCP server;
   see the [MCP page](https://apify.com/orbots/google-trends-scraper/api/mcp).
 
