@@ -30,9 +30,9 @@ in USD. Built and maintained by **orbots**.
 - **Reliability first.** The official Google Trends source is flaky; this Actor is built to
   degrade gracefully. When part of a request is throttled, it returns the regions that
   responded and reports the ones that didn't, instead of failing the whole run.
-- **Price.** $0.01 per run plus $0.0005 per row on the free Apify plan, and less per row on
-  GOLD, PLATINUM and DIAMOND. In keywords mode a term costs at most $0.005 at the default
-  memory (512 MB). A run that returns no rows costs nothing.
+- **Price.** $0.00005 per run plus $0.0001 per row ($0.10 per 1,000), the same on every Apify
+  plan. In keywords mode a term costs at most $0.001 in runs with up to 1,024 MB of memory
+  (the default is 512 MB). A run that returns no rows costs nothing.
 - **Built for schedules.** With `onlyNew: true` each run skips the trends that your earlier
   `onlyNew` runs returned for the same country and window. It saves money when runs overlap,
   such as the 24-hour list every few hours or the 7-day list every day. With the 24-hour list
@@ -73,9 +73,9 @@ curl -X POST "https://api.apify.com/v2/acts/orbots~google-trends-scraper/run-syn
 ```
 
 Replace `YOUR_APIFY_TOKEN` with your API token (Apify Console > Settings > API & Integrations).
-On 2026-11-05 these three lists held 1,104 rows, which costs $0.56 on the free plan. For a
+On 2026-11-05 these three lists held 1,104 rows, which costs $0.11. For a
 cheap first try, add `"maxItems": 20`: the run stops at 20 rows, all from the first country,
-and costs $0.02.
+and costs $0.00205.
 
 `trendingHours` is text, so keep the quotes: `"4"`, `"24"`, `"48"` or `"168"`. Add
 `"onlyNew": true` for schedules, or `"categories": ["Sports"]` to keep one vertical.
