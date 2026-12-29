@@ -67,7 +67,8 @@ Run from the [Actor page](https://apify.com/orbots/google-trends-scraper), or ca
 Apify API and get the rows back in one request:
 
 ```bash
-curl -X POST "https://api.apify.com/v2/acts/orbots~google-trends-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+curl -X POST "https://api.apify.com/v2/acts/orbots~google-trends-scraper/run-sync-get-dataset-items" \
+  -H "Authorization: Bearer YOUR_APIFY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{ "mode": "trending", "trendingGeos": ["US", "GB", "BR"], "trendingHours": "24" }'
 ```
